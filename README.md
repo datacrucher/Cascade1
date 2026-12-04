@@ -1,6 +1,6 @@
 # Cascade: Programmable incident response for the open-source supply chain
 
-[![CI](https://github.com/Franklin1312/CascadeClashCommit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Franklin1312/CascadeClashCommit/actions/workflows/ci.yml)
+[![CI](https://github.com/datacrucher/Cascade1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/datacrucher/Cascade1/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Solidity 0.8.24](https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity)
 ![Built with Foundry](https://img.shields.io/badge/built%20with-Foundry-FFDB1C)
@@ -528,7 +528,7 @@ Copy-Item web/.env.example web/.env.local
 pnpm build:contracts
 ```
 
-If you cloned without submodules, run `git submodule update --init --recursive`.
+If you cloned without submodules, run `git submodule update --init --recursive`. If the repository was populated through GitHub's browser uploader (which does not create submodule gitlinks), run `bash scripts/install-contract-deps.sh` from the repository root instead.
 
 The copied files work as they are on local Anvil. Values still written as `<placeholders>` are treated as unset. For example, the adapter's webhook endpoint stays disabled until `GITHUB_WEBHOOK_SECRET` is set, and `DEMO_SECRET` falls back to `anvil-demo` on Anvil.
 

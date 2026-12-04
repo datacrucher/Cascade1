@@ -9,7 +9,8 @@ import { Icon } from "@/components/icons";
 import { TxStatus } from "@/components/TxStatus";
 import { Button, Card, CardHeader, Hint, Label, Notice, inputCls } from "@/components/ui";
 import { useCascade } from "@/lib/cascade";
-import { commitmentLabel, describeRule, formatUsdc, parseUsdc, projectById, SEVERITY_LABEL, type RuleDraft } from "@/lib/format";
+import { commitmentLabel, describeRule, formatUsdc, parseUsdc, projectById, SEVERITY_LABEL } from "@/lib/format";
+import { createCommitmentDraft, getCommitmentFormProblem } from "@/lib/commitment-form";
 import { isMaintainerOf } from "@/lib/snapshot";
 import { useTxFlow } from "@/lib/tx";
 
@@ -81,23 +82,17 @@ export function CommitmentBuilder() {
 
   const requiresClaim = actionType === ActionType.RELEASE_BOUNTY;
   const amount = parseUsdc(amountStr);
-  const draft: RuleDraft = {
+  const draft = createCommitmentDraft({
     ownerProject: owner,
-    trigger: {
-      kind: triggerKind,
-      projectId: triggerKind === TriggerKind.UPSTREAM_EVENT ? upstream : 0,
-      eventType: triggerKind === TriggerKind.UPSTREAM_EVENT ? EventType.CRITICAL_RELEASE : EventType.NONE,
-      sourceCommitmentId: triggerKind === TriggerKind.COMMITMENT_EXECUTED ? source : 0,
-    },
-    condition: {
-      minSeverity: triggerKind === TriggerKind.UPSTREAM_EVENT ? minSeverity : Severity.LOW,
-      requiresClaim,
-      approvalsRequired: requiresClaim ? approvals : 0,
-      deadline: 0, // fixed at submission (onCreate: now + deadlineS); the preview shows it relatively
-    },
-    action: { actionType },
+    triggerKind,
+    upstreamProject: upstream,
+    sourceCommitment: source,
+    minSeverity,
+    approvals,
+    requiresClaim,
+    actionType,
     amount: amount ?? 0n,
-  };
+  });
   const preview = describeRule(snapshot, draft, DEADLINES.find((d) => d.s === deadlineS)?.label ?? `${deadlineS} seconds`);
 
   const { data: balance } = useReadContract({
@@ -115,19 +110,15 @@ export function CommitmentBuilder() {
     query: { enabled: !!address },
   });
 
-  const problem = !address
-    ? "Connect a maintainer wallet to create a commitment."
-    : !myProjects.length
-      ? "This wallet doesn't maintain any registered project."
-      : !amount || amount === 0n
-        ? "Enter an escrow amount."
-        : balance !== undefined && amount > balance
-          ? `Not enough USDC: this wallet holds ${formatUsdc(balance)}. Mint test USDC in Sandbox.`
-          : triggerKind === TriggerKind.UPSTREAM_EVENT && !upstream
-            ? "Choose the upstream project."
-            : triggerKind === TriggerKind.COMMITMENT_EXECUTED && !source
-              ? "Choose the commitment to react to."
-              : undefined;
+  const problem = getCommitmentFormProblem({
+    connected: !!address,
+    hasMaintainedProjects: myProjects.length > 0,
+    amount,
+    balance,
+    triggerKind,
+    upstreamProject: upstream,
+    sourceCommitment: source,
+  });
 
   const needsApproval = !!amount && (allowance ?? 0n) < amount;
 
@@ -249,7 +240,7 @@ export function CommitmentBuilder() {
                   </option>
                 ))}
               </select>
-              <Hint>Runs in the same transaction as that commitment&apos;s payout.</Hint>
+              <Hint>Runs in the same transaction as that commitment's payout.</Hint>
             </div>
           )}
         </Section>

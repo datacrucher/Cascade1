@@ -33,6 +33,9 @@ jobs:
         with:
           version: ${{ env.FOUNDRY_VERSION }}
 
+      - name: Install pinned Solidity dependencies
+        run: bash ../scripts/install-contract-deps.sh
+
       - name: forge fmt --check
         run: forge fmt --check
 
@@ -101,6 +104,9 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Install pinned Solidity dependencies
+        run: bash scripts/install-contract-deps.sh
 
       - uses: pnpm/action-setup@v4
 
