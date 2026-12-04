@@ -1,0 +1,13 @@
+# Foundry build output
+cache/
+out/
+
+# Broadcast logs can include RPC URLs and sender details: never commit
+broadcast/
+
+# Docs
+docs/
+
+.env
+.env.*
+!.env.example

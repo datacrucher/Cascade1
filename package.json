@@ -1,0 +1,42 @@
+{
+  "name": "cascade",
+  "private": true,
+  "description": "Cascade: programmable, escrow-backed WHEN/IF/THEN commitments between open-source projects (PS-BLK-01)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Franklin1312/CascadeClashCommit.git"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter adapter --filter web dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm run test:contracts && pnpm -r --if-present test",
+    "test:contracts": "forge test --root contracts -vv",
+    "build:contracts": "forge build --root contracts && node scripts/sync-shared.mjs",
+    "anvil": "anvil --chain-id 31337",
+    "deploy:local": "node scripts/forge-script.mjs Deploy anvil",
+    "deploy:sepolia": "node scripts/forge-script.mjs Deploy sepolia",
+    "seed": "node scripts/forge-script.mjs Seed",
+    "seed:projects": "node scripts/forge-script.mjs Seed --step projects",
+    "seed:b": "node scripts/forge-script.mjs Seed --step b",
+    "seed:c": "node scripts/forge-script.mjs Seed --step c",
+    "scenario": "node scripts/forge-script.mjs Scenario anvil",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "preflight": "pnpm --filter adapter preflight",
+    "webhook:forward": "node scripts/webhook-forward.mjs"
+  },
+  "devDependencies": {
+    "smee-client": "^5"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws@>=8.0.0 <8.23.0": "^8.23.0",
+      "postcss@<8.5.18": "^8.5.18"
+    }
+  }
+}

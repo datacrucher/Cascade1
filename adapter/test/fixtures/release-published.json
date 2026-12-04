@@ -1,0 +1,73 @@
+{
+  "action": "published",
+  "release": {
+    "url": "https://api.github.com/repos/cascade-demo/library-a/releases/180355261",
+    "assets_url": "https://api.github.com/repos/cascade-demo/library-a/releases/180355261/assets",
+    "upload_url": "https://uploads.github.com/repos/cascade-demo/library-a/releases/180355261/assets{?name,label}",
+    "html_url": "https://github.com/cascade-demo/library-a/releases/tag/v2.0.0-critical",
+    "id": 180355261,
+    "author": {
+      "login": "cascade-maintainer",
+      "id": 98765432,
+      "node_id": "U_kgDOBeL7eA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/98765432?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cascade-maintainer",
+      "html_url": "https://github.com/cascade-maintainer",
+      "type": "User",
+      "site_admin": false
+    },
+    "node_id": "RE_kwDOM3x9qM4KvzS9",
+    "tag_name": "v2.0.0-critical",
+    "target_commitish": "main",
+    "name": "v2.0.0 [critical] Security fix for CVE-2026-0001",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-04T10:58:12Z",
+    "published_at": "2026-12-04T11:00:00Z",
+    "assets": [],
+    "tarball_url": "https://api.github.com/repos/cascade-demo/library-a/tarball/v2.0.0-critical",
+    "zipball_url": "https://api.github.com/repos/cascade-demo/library-a/zipball/v2.0.0-critical",
+    "body": "Fixes a remote code execution in the parser. **All downstream projects must migrate.**\n\n[critical]",
+    "mentions_count": 0
+  },
+  "repository": {
+    "id": 863551432,
+    "node_id": "R_kgDOM3x9qA",
+    "name": "library-a",
+    "full_name": "cascade-demo/library-a",
+    "private": false,
+    "owner": {
+      "login": "cascade-demo",
+      "id": 12345678,
+      "node_id": "O_kgDOALxhTg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12345678?v=4",
+      "url": "https://api.github.com/users/cascade-demo",
+      "html_url": "https://github.com/cascade-demo",
+      "type": "Organization",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/cascade-demo/library-a",
+    "description": "Upstream library for the Cascade demo",
+    "fork": false,
+    "url": "https://api.github.com/repos/cascade-demo/library-a",
+    "created_at": "2026-11-30T09:00:00Z",
+    "updated_at": "2026-12-04T11:00:01Z",
+    "pushed_at": "2026-12-04T10:58:00Z",
+    "default_branch": "main",
+    "visibility": "public"
+  },
+  "organization": {
+    "login": "cascade-demo",
+    "id": 12345678,
+    "node_id": "O_kgDOALxhTg",
+    "url": "https://api.github.com/orgs/cascade-demo"
+  },
+  "sender": {
+    "login": "cascade-maintainer",
+    "id": 98765432,
+    "node_id": "U_kgDOBeL7eA",
+    "type": "User",
+    "site_admin": false
+  }
+}

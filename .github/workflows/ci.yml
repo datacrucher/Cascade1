@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+  NODE_VERSION: "22"
+
+jobs:
+  contracts:
+    name: Contracts · fmt, lint, build, test, coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: forge fmt --check
+        run: forge fmt --check
+
+      - name: forge lint
+        run: forge lint
+
+      - name: forge build (contract sizes)
+        run: forge build --sizes
+
+      - name: forge test
+        run: forge test -vv
+
+      - name: Gas report
+        run: forge test --gas-report
+
+      - name: Coverage (src only)
+        run: |
+          forge coverage --report summary --no-match-coverage "(script|test)/" | tee coverage.txt
+          {
+            echo '### Solidity coverage (`contracts/src`)'
+            echo
+            sed -n '/^| File/,/^| Total/p' coverage.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  app:
+    name: TypeScript · typecheck, test, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependency audit (report only)
+        run: pnpm audit --prod --audit-level high
+        continue-on-error: true
+
+      - name: Typecheck (shared, adapter, web)
+        run: pnpm typecheck
+
+      - name: Unit tests (shared, adapter, web)
+        run: pnpm -r --if-present test
+
+      - name: Lint (web)
+        run: pnpm --filter web lint
+
+      - name: Build (web)
+        run: pnpm --filter web build
+
+  e2e:
+    name: End to end · deploy, seed, scenario on Anvil
+    runs-on: ubuntu-latest
+    needs: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # .env.example holds Anvil's public dev keys only; the scripts refuse them on any other chain.
+      - name: Local config
+        run: cp .env.example .env
+
+      - name: Start Anvil
+        run: |
+          anvil --chain-id 31337 --silent &
+          for i in $(seq 1 30); do
+            cast chain-id --rpc-url http://127.0.0.1:8545 >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          echo "Anvil did not start" >&2
+          exit 1
+
+      - name: Deploy
+        run: pnpm deploy:local
+
+      - name: Seed (projects A, B, C; B#1 = 500 bounty; C#1 = 250 match)
+        run: pnpm seed
+
+      - name: Scenario (event → trigger → claim → approve → 500 payout → C's 250 match, one tx)
+        run: pnpm scenario
+
+      - name: Check the contributor received 750 MockUSDC
+        run: |
+          USDC=$(node -p "require('./shared/addresses/31337.json').mockUSDC")
+          CONTRIBUTOR=0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65
+          BAL=$(cast call "$USDC" "balanceOf(address)(uint256)" "$CONTRIBUTOR" --rpc-url http://127.0.0.1:8545 | awk '{print $1}')
+          echo "Contributor MockUSDC balance (6 decimals): $BAL"
+          test "$BAL" = "750000000"
+          echo "### End to end: contributor received **750 MockUSDC** (500 bounty + 250 match) in one cascade" >> "$GITHUB_STEP_SUMMARY"
