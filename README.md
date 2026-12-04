@@ -528,7 +528,7 @@ Copy-Item web/.env.example web/.env.local
 pnpm build:contracts
 ```
 
-If you cloned without submodules, run `git submodule update --init --recursive`. If the repository was populated through GitHub's browser uploader (which does not create submodule gitlinks), run `bash scripts/install-contract-deps.sh` from the repository root instead.
+If you cloned without submodules, run `git submodule update --init --recursive`. The CI workflow installs the compiler-compatible pinned versions of OpenZeppelin Contracts (v5.1.0) and forge-std (v1.9.6) before linting and building.
 
 The copied files work as they are on local Anvil. Values still written as `<placeholders>` are treated as unset. For example, the adapter's webhook endpoint stays disabled until `GITHUB_WEBHOOK_SECRET` is set, and `DEMO_SECRET` falls back to `anvil-demo` on Anvil.
 

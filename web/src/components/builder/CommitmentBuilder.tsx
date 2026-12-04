@@ -240,7 +240,7 @@ export function CommitmentBuilder() {
                   </option>
                 ))}
               </select>
-              <Hint>Runs in the same transaction as that commitment's payout.</Hint>
+              <Hint>Runs in the same transaction as that commitment&apos;s payout.</Hint>
             </div>
           )}
         </Section>
